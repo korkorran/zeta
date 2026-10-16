@@ -1,4 +1,4 @@
-open Ocf
+open Zf
 
 let gitFeatures = StringMap.empty
   |> Feature.addFeature "git_usage" {
@@ -238,7 +238,7 @@ let gitFeatures = StringMap.empty
       }
 
 
-let git : Ocf.Command.command = {
+let git : Zf.Command.command = {
   info = {
     commandName = "git";
     version = "2.40.0";

@@ -1,4 +1,4 @@
-open Ocf
+open Zf
 
 let dotFeatures = StringMap.empty
   |> Feature.addFeature "generate_visualization" {
@@ -12,7 +12,7 @@ let dotFeatures = StringMap.empty
     path = FeaturePath.Token.[Directive "dot"; Anchor "options"; ArgumentLocation "input"];
   }
 
-let dot : Ocf.Command.command = {
+let dot : Zf.Command.command = {
   info = {
     commandName = "dot";
     version = "UNVERSIONED";

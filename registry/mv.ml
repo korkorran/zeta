@@ -1,4 +1,4 @@
-open Ocf
+open Zf
 
 let mvFeatures = StringMap.empty
   |> Feature.addFeature "move_or_rename" {
@@ -15,7 +15,7 @@ let mvFeatures = StringMap.empty
     path = FeaturePath.Token.[Directive "mv"; Anchor "options"; ArgumentLocation "source"; ArgumentLocation "destination"];
   }
 
-let mv : Ocf.Command.command = {
+let mv : Zf.Command.command = {
   info = {
     commandName = "mv";
     version = "8.32";

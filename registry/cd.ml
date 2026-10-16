@@ -1,4 +1,4 @@
-open Ocf
+open Zf
 
 let cdFeatures = StringMap.empty
   |> Feature.addFeature "change_directory" {
@@ -10,7 +10,7 @@ let cdFeatures = StringMap.empty
     path = FeaturePath.Token.[Directive "cd"; ArgumentLocation "directory"];
   }
 
-let cd : Ocf.Command.command = {
+let cd : Zf.Command.command = {
   info = {
     commandName = "cd";
     version = "builtin";

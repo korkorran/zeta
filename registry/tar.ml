@@ -1,4 +1,4 @@
-open Ocf
+open Zf
 
 let tarFeatures = StringMap.empty
   |> Feature.addFeature "create_archive" {
@@ -13,7 +13,7 @@ let tarFeatures = StringMap.empty
     path = FeaturePath.Token.[Directive "tar"; Anchor "options"; ArgumentLocation "files"];
   }
 
-let tar : Ocf.Command.command = {
+let tar : Zf.Command.command = {
   info = {
     commandName = "tar";
     version = "builtin";

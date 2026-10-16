@@ -1,5 +1,5 @@
 open Alcotest
-open Ocf.StringMap
+open Zf.StringMap
 
 let git = Registry.Git.git
 (* The tests *)
@@ -30,7 +30,7 @@ let git_test = [
     { Repr.Configuration.options = empty; args = empty |> add "branch_name" Repr.Typeformat.(Value (TString None, "my_branch")) }
   );
   test_case "[create_branch] generated entry #4 (fails)" `Quick (Utils.test_generated_entry_fails 
-    (Zeta.Reverse.ValidationError [(Repr.Configuration.Arg , "branch_name", Repr.Configuration.Format (Repr.Typeformat.FormatError (Repr.Typeformat.Any (Repr.Typeformat.TString (Some Ocf.TokenEncoding.SingleWord)))))])
+    (Zeta.Reverse.ValidationError [(Repr.Configuration.Arg , "branch_name", Repr.Configuration.Format (Repr.Typeformat.FormatError (Repr.Typeformat.Any (Repr.Typeformat.TString (Some Zf.TokenEncoding.SingleWord)))))])
     git 
     "create_branch" 
     { Repr.Configuration.options = empty; args = empty |> add "branch_name" Repr.Typeformat.(Value (TString None, "my branch")) }

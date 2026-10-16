@@ -1,4 +1,4 @@
-open Ocf
+open Zf
 
 let pwdFeatures = StringMap.empty
   |> Feature.addFeature "print_working_directory" {
@@ -12,7 +12,7 @@ let pwdFeatures = StringMap.empty
     path = FeaturePath.Token.[Directive "pwd"; Anchor "options"];
   }
 
-let pwd : Ocf.Command.command = {
+let pwd : Zf.Command.command = {
   info = {
     commandName = "pwd";
     version = "builtin";

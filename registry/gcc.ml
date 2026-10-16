@@ -1,4 +1,4 @@
-open Ocf
+open Zf
 
 let gccFeatures = StringMap.empty
   |> Feature.addFeature "compile" {
@@ -32,7 +32,7 @@ let gccFeatures = StringMap.empty
     path = FeaturePath.Token.[Directive "gcc"; Anchor "options"; ArgumentLocation "sources"];
   }
 
-let gcc : Ocf.Command.command = {
+let gcc : Zf.Command.command = {
   info = {
     commandName = "gcc";
     version = "14.2.0";

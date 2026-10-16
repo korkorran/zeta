@@ -2,4 +2,4 @@
  (name zeta)
  (modules state entry reverse anchor option argument evalFeature)
  (preprocess (pps ppx_deriving.show))
- (libraries ocf repr entry_tokenizer))
+ (libraries zf repr entry_tokenizer))

@@ -4,7 +4,7 @@ Le module `representation/typeformat.ml` (bibliothèque `repr`) décrit les vale
 
 Ce module fait le lien entre les deux bibliothèques :
 
-- le format (`ocf`) décrit comment une valeur est écrite dans un token (`TokenEncoding`) ;
+- le format (`zf`) décrit comment une valeur est écrite dans un token (`TokenEncoding`) ;
 - `Typeformat` décrit la valeur une fois lue, avec son type OCaml.
 
 ## Le type `typeformat`

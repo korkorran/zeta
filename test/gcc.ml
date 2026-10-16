@@ -1,5 +1,5 @@
 open Alcotest
-open Ocf.StringMap
+open Zf.StringMap
 open Repr.Typeformat
 
 let gcc = Registry.Gcc.gcc

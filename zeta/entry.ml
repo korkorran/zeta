@@ -1,4 +1,4 @@
-open Ocf
+open Zf
 
 let evalEntry (rawEntry:string) (command:Command.command) : (string * EvalFeature.result) list =
   (* let command = Command.parseEncodedCommand rawCommand in *)

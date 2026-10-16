@@ -1,6 +1,6 @@
 open Alcotest
-open Ocf
-open Ocf.StringMap
+open Zf
+open Zf.StringMap
 open Repr.Typeformat
 
 (* a command taking between 2 and 3 integers *)

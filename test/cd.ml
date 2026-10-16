@@ -7,9 +7,9 @@ let cd_test = [
       "cd my/dir" 
       Registry.Cd.cd
       { 
-      Repr.Configuration.options = Ocf.StringMap.empty; 
-      args = Ocf.StringMap.empty |>
-        Ocf.StringMap.add "directory" Repr.Typeformat.(Value (TString None, "my/dir"))
+      Repr.Configuration.options = Zf.StringMap.empty; 
+      args = Zf.StringMap.empty |>
+        Zf.StringMap.add "directory" Repr.Typeformat.(Value (TString None, "my/dir"))
       }
     );
   test_case "[cd] entry evaluation fails : not a file path" `Quick 

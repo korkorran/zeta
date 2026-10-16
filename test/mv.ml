@@ -13,13 +13,13 @@ let mv_test = [
       "mv -v file1.txt file2.txt" 
       Registry.Mv.mv
       { 
-      Repr.Configuration.options = Ocf.StringMap.empty |>
-        Ocf.StringMap.add "verbose" Repr.Typeformat.(Value (TOption TUnit, Some ())); 
-      args = Ocf.StringMap.empty |>
-        Ocf.StringMap.add "source" (
+      Repr.Configuration.options = Zf.StringMap.empty |>
+        Zf.StringMap.add "verbose" Repr.Typeformat.(Value (TOption TUnit, Some ())); 
+      args = Zf.StringMap.empty |>
+        Zf.StringMap.add "source" (
           Repr.Typeformat.(Value (TList (TString None), ["file1.txt"]))
         ) |>
-        Ocf.StringMap.add "destination" Repr.Typeformat.(Value (TString None, "file2.txt"))
+        Zf.StringMap.add "destination" Repr.Typeformat.(Value (TString None, "file2.txt"))
       }
     );
   test_case "[mv] entry evaluation succeeds with configuration - bad option location" `Quick 
@@ -28,12 +28,12 @@ let mv_test = [
       "mv file1.txt -v file2.txt" 
       Registry.Mv.mv
       { 
-      Repr.Configuration.options = Ocf.StringMap.empty; 
-      args = Ocf.StringMap.empty |>
-        Ocf.StringMap.add "source" (
+      Repr.Configuration.options = Zf.StringMap.empty; 
+      args = Zf.StringMap.empty |>
+        Zf.StringMap.add "source" (
           Repr.Typeformat.(Value (TList (TString None), ["file1.txt"; "-v"]))
         ) |>
-        Ocf.StringMap.add "destination" Repr.Typeformat.(Value (TString None, "file2.txt"))
+        Zf.StringMap.add "destination" Repr.Typeformat.(Value (TString None, "file2.txt"))
       }
     );
   test_case "[mv] entry evaluation succeeds with configuration - many sources" `Quick 
@@ -42,12 +42,12 @@ let mv_test = [
       "mv a.txt b.txt c.txt d.txt dir" 
       Registry.Mv.mv
       { 
-      Repr.Configuration.options = Ocf.StringMap.empty; 
-      args = Ocf.StringMap.empty |>
-        Ocf.StringMap.add "source" (
+      Repr.Configuration.options = Zf.StringMap.empty; 
+      args = Zf.StringMap.empty |>
+        Zf.StringMap.add "source" (
           Repr.Typeformat.(Value (TList (TString None), ["a.txt"; "b.txt"; "c.txt"; "d.txt"]))
         ) |>
-        Ocf.StringMap.add "destination" Repr.Typeformat.(Value (TString None, "dir"))
+        Zf.StringMap.add "destination" Repr.Typeformat.(Value (TString None, "dir"))
       }
     );
 ]

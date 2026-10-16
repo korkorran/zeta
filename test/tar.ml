@@ -13,9 +13,9 @@ let tar_test = [
       "tar file1.txt -c" 
       Registry.Tar.tar
       { 
-      Repr.Configuration.options = Ocf.StringMap.empty; 
-      args = Ocf.StringMap.empty |>
-        Ocf.StringMap.add "files" (
+      Repr.Configuration.options = Zf.StringMap.empty; 
+      args = Zf.StringMap.empty |>
+        Zf.StringMap.add "files" (
           Repr.Typeformat.(Value (TList (TString None), ["file1.txt"; "-c"]))
         ) 
       }

@@ -1,4 +1,4 @@
-open Ocf
+open Zf
 
 let lsFeatures = StringMap.empty
   |> Feature.addFeature "list_directory_contents" {
@@ -14,7 +14,7 @@ let lsFeatures = StringMap.empty
     path = FeaturePath.Token.[Directive "ls"; Anchor "options"; ArgumentLocation "directories"];
   }
 
-let ls : Ocf.Command.command = {
+let ls : Zf.Command.command = {
   info = {
     commandName = "ls";
     version = "8.32";
