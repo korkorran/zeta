@@ -8,7 +8,7 @@ let withArg ({configuration; _} as ongoingState : ongoingState) l value =
 
 (* [ongoingState] where the entry token [he] has been consumed, the entry continuing with [te] *)
 let consumeEntry ({tokenStacks = stacks; _} as ongoingState : ongoingState) he te =
-  {ongoingState with tokenStacks = {stacks with evaluatedEntry = stacks.evaluatedEntry @ [he]; restEntry = te}}
+  {ongoingState with tokenStacks = {stacks with evaluatedEntry = he :: stacks.evaluatedEntry; evaluatedLength = stacks.evaluatedLength + 1; restEntry = te}}
 
 (* [ongoingState] where the command token [hc] has been evaluated, the command continuing with [tc] *)
 let nextCommand ({tokenStacks = stacks; _} as ongoingState : ongoingState) hc tc =
@@ -31,9 +31,9 @@ let evalArgument
      the alternative that closes it has been generated at that time *)
   let isNew = not (StringMap.mem l configuration.args) in
   (* evaluates the entry token [he] against a list argument holding between [min] and [max] values
-     (max = None means unbounded) *)
+     (max = None means unbounded); during the evaluation, the values of a list are stored in
+     reverse order, the last one first, and [EvalFeature] puts them back in order on success *)
   let evalList (type a) min max (encoding : a TokenEncoding.tokenEncoding) he te =
-    let reachesMax n = match max with Some m -> n >= m | None -> false in
     let listTypeformat = Typeformat.TList (Typeformat.typeformat_of_tokenEncoding encoding) in
     let values : a list = match StringMap.find_opt l configuration.args with
       | None -> []
@@ -42,8 +42,10 @@ let evalArgument
         | Some Type.Equal -> values
         | None -> failwith "This should not happen, argument location (multiple strings) should always be associated with a list of its encoding in the configuration"
     in
-    let n = List.length values in
-    if reachesMax n then
+    (* whether the list holds at least [k] values, in time O(k) and not O(length of the list) *)
+    let holdsAtLeast k = List.compare_length_with values k >= 0 in
+    let reachesMax = match max with Some m -> holdsAtLeast m | None -> false in
+    if reachesMax then
       failwith (Format.asprintf "Too many arguments for %s, maximum is %d" l (Stdlib.Option.get max))
     else
     (* the argument can be left empty only before any value has been consumed *)
@@ -51,11 +53,11 @@ let evalArgument
     match Typeformat.value_of_token encoding he with
     | None -> if skipped = [] then [{ongoingState with case = Unmatched hc}] else skipped
     | Some value ->
-      let consumed = consumeEntry (withArg ongoingState l (Typeformat.Value (listTypeformat, values @ [value]))) he te in
+      let consumed = consumeEntry (withArg ongoingState l (Typeformat.Value (listTypeformat, value :: values))) he te in
       (* close the list: only once it holds enough values *)
-      let closed = if n + 1 >= min then [nextCommand consumed hc tc] else [] in
+      let closed = if holdsAtLeast (min - 1) then [nextCommand consumed hc tc] else [] in
       (* keep the list open for more values: only while below the maximum *)
-      let kept = if reachesMax (n + 1) then [] else [consumed] in
+      let kept = match max with Some m when holdsAtLeast (m - 1) -> [] | _ -> [consumed] in
       skipped @ closed @ kept
   in
   match stacks.restEntry, arg.encoding with

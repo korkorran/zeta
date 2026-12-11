@@ -22,14 +22,16 @@ let readOccurrence : type a. a Feature.CommandOption.written -> string list -> (
     end
   | _ -> None
 
-(* appends [value] to the values of a repeatable option already in the configuration *)
+(* adds [value] to the values of a repeatable option already in the configuration; during the
+   evaluation, these values are stored in reverse order, the last one first, and [EvalFeature]
+   puts them back in order on success *)
 let appendValue : type a. a Typeformat.typeformat -> Typeformat.value option -> a -> Typeformat.value = fun typeformat previous value ->
   let listTypeformat = Typeformat.TList typeformat in
   match previous with
   | None -> Typeformat.Value (listTypeformat, [value])
   | Some (Typeformat.Value (tf, values)) ->
     match Typeformat.equal_type listTypeformat tf with
-    | Some Type.Equal -> Typeformat.Value (listTypeformat, values @ [value])
+    | Some Type.Equal -> Typeformat.Value (listTypeformat, value :: values)
     | None -> failwith "This should not happen, a repeatable option should always be associated with a list of its encoding in the configuration"
 
 (* evaluates the option [id] against the head of the entry, None if the entry does not start with it *)
@@ -41,7 +43,8 @@ let evalOption
   let withOption value tokens restEntry =
     {ongoingState with
       configuration = {configuration with Configuration.options = StringMap.add id value configuration.options};
-      tokenStacks = {stacks with evaluatedEntry = stacks.evaluatedEntry @ tokens; restEntry}}
+      tokenStacks = {stacks with evaluatedEntry = List.rev_append tokens stacks.evaluatedEntry;
+        evaluatedLength = stacks.evaluatedLength + List.length tokens; restEntry}}
   in
   match option.encoding with
   (* the last occurrence wins *)

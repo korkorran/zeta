@@ -21,24 +21,24 @@ let entry n = "mv" :: List.init n (fun i -> Printf.sprintf "f%d" (i + 1)) @ ["d"
 let initState entry : ongoingState = {
   case = Ongoing;
   configuration = { Repr.Configuration.options = StringMap.empty; args = StringMap.empty };
-  tokenStacks = { evaluatedEntry = []; restEntry = entry; evaluatedCommand = []; restCommand = feature.path };
+  tokenStacks = { evaluatedEntry = []; evaluatedLength = 0; restEntry = entry; evaluatedCommand = []; restCommand = feature.path };
 }
 
 (* the exploration of [EvalFeature.evalFeature], counting the expanded states;
    returns the number of expanded states and the final states *)
 let explore entry =
   let expanded = ref 0 in
-  let rec aux states =
-    states |> List.concat_map (fun (state : ongoingState) ->
-      match state.case with
-      | Ongoing ->
-        incr expanded;
-        let anchors = Anchor.getApplicableAnchors feature.anchors
-            state.tokenStacks.evaluatedCommand state.tokenStacks.restCommand in
-        aux (EvalFeature.evalTokens feature state anchors)
-      | _ -> [state])
+  let rec aux toExplore finals =
+    match toExplore with
+    | [] -> List.rev finals
+    | ({case = Ongoing; _} as state : ongoingState) :: rest ->
+      incr expanded;
+      let anchors = Anchor.getApplicableAnchors feature.anchors
+          state.tokenStacks.evaluatedCommand state.tokenStacks.restCommand in
+      aux (EvalFeature.evalTokens feature state anchors @ rest) finals
+    | state :: rest -> aux rest (state :: finals)
   in
-  let finals = aux [initState entry] in
+  let finals = aux [initState entry] [] in
   !expanded, finals
 
 (* the best time of [runs] evaluations of [entry] *)

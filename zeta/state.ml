@@ -2,8 +2,11 @@ open Zf
 open Repr
 
 
+(* the entry tokens already evaluated are stored in reverse order (the last one first),
+   so that consuming a token takes constant time; [evaluatedLength] is their number *)
 type tokenStacks = {
   evaluatedEntry: string list;
+  evaluatedLength: int;
   restEntry: string list;
   evaluatedCommand: FeaturePath.Token.t list;
   restCommand: FeaturePath.Token.t list;
@@ -26,7 +29,7 @@ type ongoingState = {
 [@@deriving show]
 
 let compare_ongoingState r1 r2 =
-  let entry_cmp = compare (List.length r1.tokenStacks.evaluatedEntry) (List.length r2.tokenStacks.evaluatedEntry) in
+  let entry_cmp = compare r1.tokenStacks.evaluatedLength r2.tokenStacks.evaluatedLength in
   if entry_cmp <> 0 then entry_cmp
   else
     match (r1.case, r2.case) with

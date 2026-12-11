@@ -32,7 +32,8 @@ let evalTokens
     | Some state, _ -> [state]
     | None, FeaturePath.Token.Directive d when he = d ->
       [{ongoingState with tokenStacks = {
-        evaluatedEntry = stacks.evaluatedEntry @ [he];
+        evaluatedEntry = he :: stacks.evaluatedEntry;
+        evaluatedLength = stacks.evaluatedLength + 1;
         restEntry = te;
         evaluatedCommand = stacks.evaluatedCommand @ [hc];
         restCommand = tc;
@@ -49,34 +50,44 @@ type result = Success of Configuration.configuration
 [@@deriving show]
 
 
+(* puts back in order the values of the lists of [configuration], stored in reverse order during
+   the evaluation (list arguments and repeatable options) *)
+let reverseLists (configuration : Configuration.configuration) : Configuration.configuration =
+  let reverse (Typeformat.Value (typeformat, value)) =
+    match typeformat with
+    | Typeformat.TList _ -> Typeformat.Value (typeformat, List.rev value)
+    | _ -> Typeformat.Value (typeformat, value)
+  in
+  { options = StringMap.map reverse configuration.options;
+    args = StringMap.map reverse configuration.args }
+
 let evalFeature (entry:string list) (head:Feature.feature) : result =
   let path = head.path in
-  let rec aux 
-    (currentState_list: ongoingState list) 
-    : (ongoingState list) =
-    currentState_list 
-    |> List.map (fun currentState ->
-      (* Printf.printf "Current result: %s\n" (show_ongoingState currentState); *)
-    match currentState.case with
-    | Ongoing ->
-        let anchors = Anchor.getApplicableAnchors 
-          head.anchors 
-          currentState.tokenStacks.evaluatedCommand 
-          currentState.tokenStacks.restCommand in
-        let nextStates = evalTokens head currentState anchors in
-        aux nextStates
-    | _ -> [currentState]) 
-    |> List.flatten
+  (* depth-first exploration, with an explicit stack of the states to explore: the final states
+     come in the order of the exploration, and the recursion is terminal, so that its cost does
+     not depend on the depth of the exploration *)
+  let rec aux (toExplore : ongoingState list) (finals : ongoingState list) : ongoingState list =
+    match toExplore with
+    | [] -> List.rev finals
+    | ({case = Ongoing; _} as currentState) :: rest ->
+      let anchors = Anchor.getApplicableAnchors
+        head.anchors
+        currentState.tokenStacks.evaluatedCommand
+        currentState.tokenStacks.restCommand in
+      (* at most three next states: the concatenation takes constant time *)
+      aux (evalTokens head currentState anchors @ rest) finals
+    | finalState :: rest -> aux rest (finalState :: finals)
   in
   let initState = { case= Ongoing;
        configuration = {Configuration.options=StringMap.empty;args=StringMap.empty};
        tokenStacks ={
         evaluatedEntry = [];
+        evaluatedLength = 0;
         restEntry = entry;
         evaluatedCommand = [];
         restCommand = path;
       }} in
-  let results = aux ([initState]) 
+  let results = aux [initState] [] 
   in
   (* List.iter (fun r -> Printf.printf "Final result: %s\n" (show_ongoingState r)) results; *)
   let getSuccessfullOrLongestElement (lst: ongoingState list) =
@@ -87,7 +98,7 @@ let evalFeature (entry:string list) (head:Feature.feature) : result =
   in
   let finalResult = getSuccessfullOrLongestElement results in
   match finalResult.case with
-  | Success -> Success finalResult.configuration
+  | Success -> Success (reverseLists finalResult.configuration)
   | Unmatched x -> Unmatched x
   | Incomplete x -> Incomplete x
   | Overflow x -> Overflow x
