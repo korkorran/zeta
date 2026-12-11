@@ -13,5 +13,6 @@ let () =
       "dot", Dot.dot_test;
       "cd", Cd.cd_test;
       "gcc", Gcc.gcc_test;
+      "ocamlc", Ocamlc.ocamlc_test;
       "list_arguments", List_arguments.list_arguments_test;
     ]

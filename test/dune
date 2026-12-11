@@ -1,4 +1,4 @@
 (test
  (name test)
- (modules test git utils ls tar entry_tokenizer_test mv dot cd gcc list_arguments)
+ (modules test git utils ls tar entry_tokenizer_test mv dot cd gcc ocamlc list_arguments)
  (libraries alcotest zf repr zeta registry entry_tokenizer))

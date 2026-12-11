@@ -9,3 +9,4 @@ let registry : Zf.Command.command StringMap.t = StringMap.empty
   |> StringMap.add "dot" Dot.dot
   |> StringMap.add "tar" Tar.tar
   |> StringMap.add "gcc" Gcc.gcc
+  |> StringMap.add "ocamlc" Ocamlc.ocamlc
